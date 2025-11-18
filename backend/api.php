@@ -1,0 +1,3 @@
+<?php
+
+$dado = $_REQUEST;

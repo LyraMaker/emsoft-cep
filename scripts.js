@@ -12,7 +12,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 })
 
-
 function lerCampos() {
     btnBuscar = document.querySelector("#btnBuscar")
     txtCep = document.querySelector("#txtCep")
@@ -41,6 +40,35 @@ function consultarApi() {
 
             })
         })
+        .catch(erro => {
+            if (erro) {
+                resposta.innerHTML = `<p><strong class="text-danger">Ocorreu um erro:</strong> ${erro}.</p>`
+                console.error("Ocorreu um erro: ", erro)
+            }
+        })
+}
+
+function enviarServidor(dado) {
+
+    fetch("backend/api.php", {
+        method: "POST",
+        headers: {
+            "Content-type": "application/type"
+        },
+        body: JSON.stringify(dado)
+    })
+        .then(resposta => {
+            if (!resposta.ok) {
+                throw new Error(`Erro na consulta da API do servidor! status: ${resposta.status}`)
+            }
+            return resposta.json()
+        })
+        .then(dado => {
+            console.log("Resposta do servidor", dado)
+        })
+        .catch(erro =>
+            console.error("Erro: ", erro)
+        )
 }
 
 function popularResultado(dado) {
@@ -56,7 +84,7 @@ function popularResultado(dado) {
                   </ul>
                   <div class="container-fluid text-center mt-4">
                     <button class="btn btn-success" id="btnCadastrar"><i
-                                class="me-2 bi bi-save"></i>Cadastrar</button>
+                                class="me-2 bi bi-send"></i>Enviar</button>
                   </div>
                   </fieldset>
                 `
