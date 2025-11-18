@@ -1,25 +1,50 @@
-document.addEventListener('DOMContentLoaded', function () {
-    var btnBuscar, txtCep, resposta, tblListagem
+var btnBuscar, txtCep, resposta, tblListagem
 
+document.addEventListener('DOMContentLoaded', function () {
+
+    lerCampos()
+
+    btnBuscar.addEventListener('click', function (event) {
+        event.preventDefault()
+        consultarApi()
+
+    })
+
+})
+
+
+function lerCampos() {
     btnBuscar = document.querySelector("#btnBuscar")
     txtCep = document.querySelector("#txtCep")
     resposta = document.querySelector("#resposta")
     tblListagem = document.querySelector("#tblListagem tbody");
+}
 
-    btnBuscar.addEventListener('click', function (event) {
-        event.preventDefault()
+function consultarApi() {
+    let url = `https://viacep.com.br/ws/${txtCep.value}/json`
 
-        let url = `https://viacep.com.br/ws/${txtCep.value}/json`
+    fetch(url)
+        .then(resposta => {
+            if (!resposta.ok) {
+                throw new Error(`Erro na consulta da API! status: ${resposta.status}`)
+            }
+            return resposta.json()
+        })
+        .then(dado => {
 
-        fetch(url)
-            .then(resposta => {
-                if (!resposta.ok) {
-                    throw new Error(`Erro na consulta da API! status: ${resposta.status}`)
-                }
-                return resposta.json()
+            resposta.innerHTML = popularResultado(dado)
+
+            let btnCadastrar = document.querySelector('#btnCadastrar')
+            btnCadastrar.addEventListener('click', function (event) {
+                event.preventDefault();
+                tblListagem.innerHTML += popularTabela(dado)
+
             })
-            .then(dado => {
-                let respostaHTML = `
+        })
+}
+
+function popularResultado(dado) {
+    return `
                 <fieldset style="border: 1px solid #ccc; padding: 16px; border-radius: 8px;">
                 <legend class="fw-bold">Informações de Localização</legend>
                   <ul class="list-unstyled">
@@ -35,12 +60,10 @@ document.addEventListener('DOMContentLoaded', function () {
                   </div>
                   </fieldset>
                 `
-                resposta.innerHTML = respostaHTML
+}
 
-                let btnCadastrar = document.querySelector('#btnCadastrar')
-                btnCadastrar.addEventListener('click', function (event) {
-                    event.preventDefault();
-                    tblListagem.innerHTML += `
+function popularTabela(dado) {
+    return `
                     <tr>
                         <td>${dado.logradouro}</td>
                         <td>${dado.bairro}</td>
@@ -49,8 +72,4 @@ document.addEventListener('DOMContentLoaded', function () {
                         <td>Brasil</td>
                     </tr>
                     `
-                })
-            })
-    })
-
-})
+}
