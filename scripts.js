@@ -37,7 +37,7 @@ function consultarApi() {
             btnCadastrar.addEventListener('click', function (event) {
                 event.preventDefault();
                 tblListagem.innerHTML += popularTabela(dado)
-
+                enviarServidor(dado)
             })
         })
         .catch(erro => {
@@ -49,11 +49,10 @@ function consultarApi() {
 }
 
 function enviarServidor(dado) {
-
     fetch("backend/api.php", {
         method: "POST",
         headers: {
-            "Content-type": "application/type"
+            "Content-type": "application/json"
         },
         body: JSON.stringify(dado)
     })
@@ -66,8 +65,12 @@ function enviarServidor(dado) {
         .then(dado => {
             console.log("Resposta do servidor", dado)
         })
-        .catch(erro =>
-            console.error("Erro: ", erro)
+        .catch(erro =>{
+         if (erro) {
+                resposta.innerHTML = `<p><strong class="text-danger">Ocorreu um erro:</strong> ${erro}.</p>`
+                console.error("Ocorreu um erro: ", erro)
+            }
+        }
         )
 }
 
