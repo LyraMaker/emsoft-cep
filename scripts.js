@@ -3,7 +3,7 @@ var btnBuscar, txtCep, resposta, tblListagem
 document.addEventListener('DOMContentLoaded', function () {
 
     lerCampos()
-
+    listagemCep()
     btnBuscar.addEventListener('click', function (event) {
         event.preventDefault()
         consultarApi()
@@ -16,7 +16,7 @@ function lerCampos() {
     btnBuscar = document.querySelector("#btnBuscar")
     txtCep = document.querySelector("#txtCep")
     resposta = document.querySelector("#resposta")
-    tblListagem = document.querySelector("#tblListagem tbody");
+    tblListagem = document.querySelector("#tblListagem tbody")
 }
 
 function consultarApi() {
@@ -35,8 +35,8 @@ function consultarApi() {
 
             let btnCadastrar = document.querySelector('#btnCadastrar')
             btnCadastrar.addEventListener('click', function (event) {
-                event.preventDefault();
-                tblListagem.innerHTML += popularTabela(dado)
+                event.preventDefault()
+                listagemCep()
                 enviarServidor(dado)
             })
         })
@@ -64,14 +64,31 @@ function enviarServidor(dado) {
         })
         .then(dado => {
             console.log("Resposta do servidor", dado)
-        })
-        .catch(erro =>{
-         if (erro) {
-                resposta.innerHTML = `<p><strong class="text-danger">Ocorreu um erro:</strong> ${erro}.</p>`
-                console.error("Ocorreu um erro: ", erro)
+
+            if (dado.status === "erro") {
+                resposta.innerHTML = `<p><strong class="text-danger">Erro:</strong> ${dado.mensagem}</p>`
+            } else {
+                resposta.innerHTML = `<p><strong class="text-success">Sucesso:</strong> ${dado.mensagem}</p>`
+                listagemCep()
             }
-        }
-        )
+        })
+        .catch(erro => {
+            resposta.innerHTML = `<p><strong class="text-danger">Ocorreu um erro:</strong> ${erro.message}</p>`
+            console.error("Ocorreu um erro: ", erro)
+        })
+
+}
+
+function listagemCep() {
+    fetch('backend/api.php/?opcao=listar')
+        .then(response => response.json())
+        .then(dado => {
+            tblListagem.innerHTML = popularTabela(dado.dado)
+        })
+        .catch(erro => {
+            resposta.innerHTML = `<p><strong class="text-danger">Ocorreu um erro:</strong> ${erro}.</p>`
+            console.error("Ocorreu um erro: ", erro)
+        })
 }
 
 function popularResultado(dado) {
@@ -93,14 +110,23 @@ function popularResultado(dado) {
                 `
 }
 
-function popularTabela(dado) {
-    return `
-                    <tr>
-                        <td>${dado.logradouro}</td>
-                        <td>${dado.bairro}</td>
-                        <td>${dado.localidade}</td>
-                        <td>${dado.uf}</td>
-                        <td>Brasil</td>
-                    </tr>
-                    `
+function popularTabela(dados) {
+    if (!Array.isArray(dados) || dados.length === 0) {
+        return `
+      <tr>
+        <td colspan="5" class="text-center text-danger">Arquivo cep vazio</td>
+      </tr>
+    `
+    }
+
+    return dados.map(dado => `
+    <tr>
+      <td>${dado.logradouro}</td>
+      <td>${dado.bairro}</td>
+      <td>${dado.localidade}</td>
+      <td>${dado.uf}</td>
+      <td>Brasil</td>
+    </tr>
+  `).join('')
+
 }
